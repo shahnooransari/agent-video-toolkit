@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <polygon id="top" points="95.5,182.5 180.5,97.5 416.5,97.5 331.5,182.5" fill="#F6F0E4"/>
+  <polygon id="side" points="331.5,182.5 416.5,97.5 416.5,333.5 331.5,418.5" fill="#F28A12"/>
+  <polygon id="front" points="95.5,182.5 331.5,182.5 331.5,418.5 95.5,418.5" fill="#FFC21A"/>
+  <polygon id="play" points="174.1,241.5 174.1,359.5 277.9,300.5" fill="#17182B" stroke="#17182B" stroke-width="14" stroke-linejoin="round"/>
+</svg>

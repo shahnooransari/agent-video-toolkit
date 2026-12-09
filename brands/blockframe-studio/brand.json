@@ -1,0 +1,45 @@
+{
+  "name": "Blockframe Studio",
+  "description": "YouTube channel for blocky 3D animated stories. Three fields: cobalt #2F57F5, near-black ink #17182B and bone #F6F0E4. Block yellow #FFC21A is the one accent (the logo block, a narrated number, a highlighted word); orange #F28A12 only shades the block's side. Type is Inter Display: Black for titles, SemiBold for everything else. The mark is a front-facing block with a play button on its face (assets/mark*.svg). Channel art and its build scripts are in channel/.",
+  "version": "1.0.0",
+
+  "colors": {
+    "primary": "#FFC21A",
+    "primaryLight": "#FFD766",
+    "primaryDark": "#F28A12",
+    "accent": "#FFC21A",
+    "cobalt": "#2F57F5",
+    "cobaltDeep": "#1E3AAE",
+    "ink": "#17182B",
+    "bone": "#F6F0E4",
+    "textDark": "#17182B",
+    "textMedium": "#2E3157",
+    "textLight": "#6B6E86",
+    "textOnDark": "#F6F0E4",
+    "textOnDarkMuted": "#C9CCE6",
+    "bgLight": "#F6F0E4",
+    "bgAlt": "#FFFFFF",
+    "bgDark": "#17182B",
+    "bgBrand": "#2F57F5",
+    "bgOverlay": "rgba(23, 24, 43, 0.92)",
+    "divider": "#D8CDB8",
+    "shadow": "rgba(23, 24, 43, 0.16)"
+  },
+
+  "fonts": {
+    "primary": "\"Inter Display\", Inter, system-ui, sans-serif",
+    "mono": "\"JetBrains Mono\", ui-monospace, monospace"
+  },
+
+  "spacing": { "xs": 8, "sm": 16, "md": 24, "lg": 48, "xl": 80, "xxl": 120 },
+
+  "borderRadius": { "sm": 4, "md": 8, "lg": 12 },
+
+  "typography": {
+    "h1": { "size": 120, "weight": 900, "letterSpacing": -3.5 },
+    "h2": { "size": 76, "weight": 900, "letterSpacing": -2 },
+    "h3": { "size": 48, "weight": 700 },
+    "body": { "size": 36, "weight": 600 },
+    "label": { "size": 28, "weight": 600 }
+  }
+}

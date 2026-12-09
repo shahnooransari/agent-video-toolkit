@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <polygon id="top" points="95.5,182.5 180.5,97.5 416.5,97.5 331.5,182.5" fill="#FFFFFF" fill-opacity="0.92"/>
+  <polygon id="side" points="331.5,182.5 416.5,97.5 416.5,333.5 331.5,418.5" fill="#FFFFFF" fill-opacity="0.6"/>
+  <path id="front" fill="#FFFFFF" fill-rule="evenodd" d="M95.52000000000001,182.48000000000002 L331.52,182.48000000000002 L331.52,418.48 L95.52000000000001,418.48 Z M174.1,241.5 L174.1,359.5 L277.9,300.5 Z"/>
+</svg>
