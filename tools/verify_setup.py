@@ -29,6 +29,12 @@ MIN_NODE_MAJOR = 22
 RECOMMENDED_NODE_MAJOR = 24
 
 
+def _modal_cli(*args: str) -> list[str]:
+    """The Modal CLI through tools/modal_cloud.py, which also trusts SSL_CERT_FILE (a cloud session's TLS
+    proxy); elsewhere it is the plain `modal` command."""
+    return [sys.executable, str(Path(__file__).parent / "modal_cloud.py"), *args]
+
+
 def check_command(cmd: list[str]) -> tuple[bool, str]:
     """Check if a command exists and return its version."""
     try:
@@ -153,7 +159,7 @@ def check_modal_apps() -> dict:
 
     try:
         result = subprocess.run(
-            ["modal", "app", "list", "--json"],
+            _modal_cli("app", "list", "--json"),
             capture_output=True, text=True, timeout=30,
         )
         if result.returncode != 0:
@@ -190,7 +196,7 @@ def check_soulx_weights() -> dict:
     """
     try:
         result = subprocess.run(
-            ["modal", "volume", "ls", "soulx-weights", "/SoulX-FlashHead-1_3B", "--json"],
+            _modal_cli("volume", "ls", "soulx-weights", "/SoulX-FlashHead-1_3B", "--json"),
             capture_output=True, text=True, timeout=30,
         )
         # A missing directory prints an error box rather than JSON.
