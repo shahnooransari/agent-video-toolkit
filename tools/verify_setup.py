@@ -32,7 +32,7 @@ RECOMMENDED_NODE_MAJOR = 24
 def _modal_cli(*args: str) -> list[str]:
     """The Modal CLI through tools/modal_cloud.py, which also trusts SSL_CERT_FILE (a cloud session's TLS
     proxy); elsewhere it is the plain `modal` command."""
-    return [sys.executable, str(Path(__file__).parent / "modal_cloud.py"), *args]
+    return [sys.executable, str(Path(__file__).parent / "modal_cloud.py"), "modal", *args]
 
 
 def check_command(cmd: list[str]) -> tuple[bool, str]:

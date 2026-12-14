@@ -10,6 +10,7 @@ SSL_CERT_FILE nothing changes, so it is safe on a laptop.
     uv run tools/modal_cloud.py app list                       # same as `modal app list`
     uv run tools/modal_cloud.py deploy docker/modal-flux2/app.py
     uv run tools/modal_cloud.py token info
+    uv run tools/modal_cloud.py modal app list                 # a leading `modal` is allowed, and ignored
 
 Auth: set MODAL_TOKEN_ID and MODAL_TOKEN_SECRET as environment variables (modal.com, Settings, API Tokens);
 `modal setup` is a browser login, which a cloud session cannot finish. tools/modal_setup.py and
@@ -54,7 +55,12 @@ def main() -> None:
     # file never picks up a tools/ module by name.
     sys.path[0] = os.getcwd()
     from modal.__main__ import main as modal_main
-    sys.argv = ["modal", *sys.argv[1:]]
+    args = sys.argv[1:]
+    # `modal_cloud.py modal deploy ...` reads like the command it runs, and keeps the subcommand at the same
+    # index as in `python -m modal deploy ...`, which modal_setup.py's messages rely on.
+    if args[:1] == ["modal"]:
+        args = args[1:]
+    sys.argv = ["modal", *args]
     modal_main()
 
 

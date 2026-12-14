@@ -154,7 +154,8 @@ DEPLOY_HINTS = [
 def _modal_cmd(*args: str) -> list[str]:
     # The SDK's own CLI, so the deploy and the URL lookup use one Modal version. modal_cloud.py runs it with
     # SSL_CERT_FILE trusted, which a cloud session's TLS proxy needs (and which changes nothing elsewhere).
-    return [sys.executable, str(Path(__file__).parent / "modal_cloud.py"), *args]
+    # "modal" keeps the subcommand at index 3, as in [python, -m, modal, ...]: the messages below read cmd[3:].
+    return [sys.executable, str(Path(__file__).parent / "modal_cloud.py"), "modal", *args]
 
 
 def _require_sdk():
