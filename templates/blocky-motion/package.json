@@ -1,0 +1,24 @@
+{
+  "name": "blocky-motion",
+  "version": "1.0.0",
+  "description": "Motion graphics with original cube-built characters, in a brand's act colours, at 16:9, 9:16, 1:1 and 4:5: a title that builds from blocks, characters that assemble and act on the narration's words, and a call to action. Ships as Block Frame Studio's 10 second channel promo.",
+  "scripts": {
+    "studio": "npx remotion studio",
+    "render": "npx remotion render src/index.ts BlockFrame-16x9 out/block-frame-16x9.mp4",
+    "render:vertical": "npx remotion render src/index.ts BlockFrame-9x16 out/block-frame-9x16.mp4",
+    "render:square": "npx remotion render src/index.ts BlockFrame-1x1 out/block-frame-1x1.mp4",
+    "render:feed": "npx remotion render src/index.ts BlockFrame-4x5 out/block-frame-4x5.mp4",
+    "still": "npx remotion still src/index.ts BlockFrame-16x9 out/still.png --frame=150",
+    "build": "npx remotion bundle src/index.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "typescript": "^5.0.0"
+  }
+}
