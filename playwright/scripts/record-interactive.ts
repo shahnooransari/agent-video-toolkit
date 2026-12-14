@@ -19,7 +19,8 @@
  *   --cursor    Show cursor visualization: true/false (default: true)
  */
 
-import { chromium, Browser, BrowserContext, Page } from 'playwright';
+import { Browser, BrowserContext, Page } from 'playwright';
+import { launchChromium } from './launch';
 import * as fs from 'fs';
 import * as path from 'path';
 import { execSync } from 'child_process';
@@ -272,7 +273,7 @@ async function record(): Promise<void> {
   console.log(`\n📍 Browser will open. Perform your actions.`);
   console.log(`   To stop: Press Esc in the browser, or Ctrl+C in terminal\n`);
 
-  const browser: Browser = await chromium.launch({
+  const browser: Browser = await launchChromium({
     slowMo: config.slowMo,
     headless: false,  // Always visible for interactive mode
   });

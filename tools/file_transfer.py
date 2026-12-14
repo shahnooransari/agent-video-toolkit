@@ -163,10 +163,29 @@ def _upload_to_0x0(file_path: str, file_name: str) -> str | None:
     return None
 
 
+def public_fallback_allowed() -> bool:
+    """Whether a file may go to a public host (litterbox, 0x0.st), where anyone with the link can read it.
+
+    FILE_TRANSFER_PUBLIC_FALLBACK=1 always allows it and =0 never does. Unset, it is allowed only when R2 is
+    not configured (the toolkit's behaviour without R2), so an R2 error never sends a voice sample, photo or
+    video to a public host unannounced.
+    """
+    flag = os.getenv("FILE_TRANSFER_PUBLIC_FALLBACK", "").strip()
+    if flag in ("0", "1"):
+        return flag == "1"
+    sys.path.insert(0, str(Path(__file__).parent))
+    try:
+        from config import get_r2_config
+        return get_r2_config() is None
+    except ImportError:
+        return True
+
+
 def upload_to_storage(file_path: str, prefix: str) -> tuple[str | None, str | None]:
     """Upload a file to temporary storage for cloud GPU job input.
 
-    Tries R2 first, falls back to litterbox (24h/200MB), then 0x0.st (30d/512MB).
+    Tries R2 first, then litterbox (24h/200MB) and 0x0.st (30d/512MB) when public_fallback_allowed() says
+    so: by default only when R2 is not configured.
 
     Returns (url, r2_key) where r2_key is set only for R2 uploads (for cleanup).
     """
@@ -179,6 +198,11 @@ def upload_to_storage(file_path: str, prefix: str) -> tuple[str | None, str | No
     if url:
         print(f"  Upload complete (R2)", file=sys.stderr)
         return url, r2_key
+
+    if not public_fallback_allowed():
+        print("  R2 upload failed and the public hosts are off (R2 is configured, so a failed upload does not "
+              "go to litterbox or 0x0.st; set FILE_TRANSFER_PUBLIC_FALLBACK=1 to allow them)", file=sys.stderr)
+        return None, None
 
     # Fall back to free services
     for service_name, upload_func in [("litterbox", _upload_to_litterbox), ("0x0.st", _upload_to_0x0)]:

@@ -1,0 +1,12 @@
+{
+  "description": "The Block Frame Studio narrator: Luke, an upbeat gaming commentator from the ElevenLabs voice library, on eleven_v4. In a cloud session voice him through the ElevenLabs connector (creative_generate_speech), which also returns the word timings the templates cue on. Library voices need a paid ElevenLabs plan through the API.",
+  "default": "luke",
+  "model": "eleven_v4",
+  "voices": {
+    "luke": {
+      "voiceId": "XwoZPZxbynR76suxXMHd",
+      "description": "Luke - Upbeat Gaming Commentator. With a leading [excited] tag on eleven_v4 he read the 22-word channel promo in 8.2 s (about 160 wpm) with a 5 semitone pitch spread (2026-12-14).",
+      "settings": { "stability": 0.45 }
+    }
+  }
+}

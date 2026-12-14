@@ -506,10 +506,12 @@ def _call_modal(
         if progress:
             progress.event(stage, msg, pct=pct, level=level)
 
-    # Modal web endpoints can be public or authenticated.
-    # If token is configured, use it; otherwise call without auth (public endpoint).
+    # The toolkit's Modal apps are plain fastapi endpoints: nothing on Modal's side or in the apps reads an
+    # Authorization header. MODAL_TOKEN_ID/SECRET are the account's CLI credentials (deploys, secrets), so
+    # they are not sent to an endpoint unless MODAL_ENDPOINT_SEND_TOKEN=1 asks for it (an app of your own
+    # that checks the header). Setting the tokens for `modal deploy` no longer hands them to every request.
     headers = {"Content-Type": "application/json"}
-    if token_id and token_secret:
+    if token_id and token_secret and os.getenv("MODAL_ENDPOINT_SEND_TOKEN", "").strip() == "1":
         headers["Authorization"] = f"Bearer {token_id}:{token_secret}"
 
     # Modal expects the payload directly (not wrapped in {"input": ...}).

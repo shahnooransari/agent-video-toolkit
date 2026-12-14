@@ -1307,6 +1307,47 @@
       },
       "documentation": "docs/manim.md",
       "created": "2026-11-23"
+    },
+    "cloud_storage": {
+      "path": "tools/cloud_storage.py",
+      "description": "Cloudflare R2 as the lasting store of a cloud session: deliver a render under renders/<project>/<stamp>/ with a manifest and a signed link (private bucket, 1 s to 7 days), url to re-sign, upload/download/ls/rm, and project snapshots (push-project, pull-project, projects) that leave out node_modules and refuse archive paths outside the project; check does a write, sign, read and delete round trip",
+      "usage": "uv run tools/cloud_storage.py deliver projects/my-video/out/video.mp4 --project my-video --expires 7d",
+      "status": "beta",
+      "requires": "R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME",
+      "created": "2026-12-14",
+      "updated": "2026-12-14",
+      "category": "publishing",
+      "note": "docs/cloud.md"
+    },
+    "cloud_render": {
+      "path": "tools/cloud_render.py",
+      "description": "A second renderer for cloud sessions: submit bundles a Remotion project to R2 and dispatches .github/workflows/cloud-render.yml, which renders the commit on a GitHub runner and puts out/ back in R2; status, fetch (signed links, --keep to file under renders/), jobs, clean; preflight says whether Actions and the workflow are ready. Public logs carry only the job id, step times and sizes",
+      "usage": "uv run tools/cloud_render.py submit projects/my-video --wait",
+      "status": "experimental",
+      "requires": "R2 keys here and as repository secrets, Actions enabled, the workflow on the default branch, gh",
+      "created": "2026-12-14",
+      "updated": "2026-12-14",
+      "category": "project",
+      "note": "The worker path is tested in a container; a run on a GitHub runner is not yet (docs/cloud.md)"
+    },
+    "cloud_doctor": {
+      "path": "tools/cloud_doctor.py",
+      "description": "Read-only readiness check for a cloud session: tool versions, which keys are set (names only), an R2 round trip, the ElevenLabs key's plan and characters left, Modal apps when a token is set, and whether GitHub Actions can render; --offline skips the network, --json for scripts",
+      "usage": "uv run tools/cloud_doctor.py",
+      "status": "beta",
+      "created": "2026-12-14",
+      "updated": "2026-12-14",
+      "category": "setup"
+    },
+    "modal_cloud": {
+      "path": "tools/modal_cloud.py",
+      "description": "The Modal CLI in a session behind a TLS-inspecting proxy: grpclib trusts only certifi, so it also trusts SSL_CERT_FILE, then runs modal with the given arguments; modal_setup.py and verify_setup.py use it",
+      "usage": "uv run tools/modal_cloud.py app list",
+      "status": "beta",
+      "requires": "uv sync --extra modal; MODAL_TOKEN_ID and MODAL_TOKEN_SECRET for anything but calling endpoints",
+      "created": "2026-12-14",
+      "updated": "2026-12-14",
+      "category": "setup"
     }
   },
   "optionalComponents": {
@@ -1591,6 +1632,15 @@
       "created": "2026-11-15",
       "skill": "video-design",
       "agentSupport": "session"
+    },
+    "blocky-motion": {
+      "path": "templates/blocky-motion/",
+      "description": "A 10 s channel promo built from blocks: three acts (welcome, story, subscribe) whose every move lands on a narration word from the ElevenLabs connector's word timings; the mark whole from the first frame (the Shorts cover), an original block-built cast that assembles, jumps and waves, a baseplate ground, block wipes between acts, a subscribe button pressed on its word; 16:9, 9:16, 1:1 and 4:5 compositions and pop, calm and night styles. Ships as the Block Frame Studio promo",
+      "status": "beta",
+      "created": "2026-12-14",
+      "updated": "2026-12-14",
+      "skill": "video-design",
+      "agentSupport": "session"
     }
   },
   "transitions": {
@@ -1843,6 +1893,12 @@
       "description": "Digital Samba - European video conferencing platform",
       "created": "2025-12-09",
       "updated": "2025-12-09"
+    },
+    "block-frame-studio": {
+      "path": "brands/block-frame-studio/",
+      "description": "Block Frame Studio, a channel of short videos with blocky characters: signal yellow, blue, red and ink, Rubik, a cube-in-a-viewfinder mark, fields and an original cast (Pip and Bolt) in brand.json, the narrator Luke through the ElevenLabs connector, and a house style that keeps every game's names out",
+      "created": "2026-12-14",
+      "updated": "2026-12-14"
     }
   },
   "examples": {

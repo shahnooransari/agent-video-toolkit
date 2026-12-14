@@ -58,6 +58,7 @@ Pre-built video structures in `templates/`:
 - **concept-explainer-short**: 9:16 vertical TikTok/Reels/Shorts explainers (Python/moviepy, no Remotion)
 - **ds-release-notes**: Synthetic release-notes videos: product screens rebuilt from source, scripted cursor and camera, sentence-level cloned narration (ships as the Digital Samba 650 build)
 - **howto**: tutorial episodes about a tool, told as one conversation with an agent, in chapters, with a 9:16 Short cut from each
+- **blocky-motion**: a 10 s channel promo built from blocks, every move on a narration word, in 16:9, 9:16, 1:1 and 4:5 (ships as the Block Frame Studio promo)
 - **lecture** *(experimental, needs Blender)*: a presenter at a chalkboard as data, a fitted 3D character at a board Remotion draws, with chalk on the narration's words, an opening on the hall, closer shots and vertical Shorts
 
 See `examples/` for finished projects you can learn from (newest first, scroll down to watch the toolkit evolve in reverse):

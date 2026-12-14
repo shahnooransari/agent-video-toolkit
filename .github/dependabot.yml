@@ -26,6 +26,7 @@ updates:
       - /examples/terminal-session
       - /templates/howto
       - /templates/lecture
+      - /templates/blocky-motion
       - /examples/digital-samba-skill-demo/remotion
       - /examples/sprint-review-cho-oyu/remotion
       - /showcase/transitions

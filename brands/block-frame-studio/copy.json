@@ -1,0 +1,10 @@
+{
+  "names": [
+    {"avoid": "block frame studio", "use": "Block Frame Studio", "except": ["Block Frame Studio"], "why": "channel name"},
+    {"avoid": "blockframe", "use": "Block Frame Studio", "why": "the channel name is three words"}
+  ],
+  "avoid": [
+    {"phrase": "roblox", "level": "check", "why": "a trademark: describe what is on screen (blocky characters, a build) and claim no tie to the game or its maker"},
+    {"phrase": "official", "level": "check", "why": "the channel is independent; check the claim"}
+  ]
+}

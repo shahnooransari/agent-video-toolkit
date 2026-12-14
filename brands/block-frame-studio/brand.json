@@ -1,0 +1,64 @@
+{
+  "name": "Block Frame Studio",
+  "description": "A channel of blocky-character stories and explainers. Three fields by act: block yellow (light), frame blue (mid) and night ink (dark), meeting at hard edges. Brick red is the one accent on blue and ink; on yellow the accent is ink. One family, Rubik (OFL, bundled in templates/blocky-motion), in two weights. The cast are original cube-built figures in this brand's colours, not characters from any game.",
+  "version": "1.0.0",
+  "website": "",
+
+  "colors": {
+    "primary": "#FFC21A",
+    "primaryLight": "#FFE08A",
+    "primaryDark": "#D99A00",
+    "accent": "#E8483B",
+    "blue": "#2563EB",
+    "green": "#2FB36B",
+    "textDark": "#14161C",
+    "textMedium": "#2B2F3A",
+    "textLight": "#5B6170",
+    "textOnDark": "#FFFFFF",
+    "textOnDarkMuted": "#C9CEDA",
+    "bgLight": "#FFF8E7",
+    "bgAlt": "#FFC21A",
+    "bgDark": "#14161C",
+    "bgOverlay": "rgba(20, 22, 28, 0.92)",
+    "divider": "#E9DFC6",
+    "shadow": "rgba(20, 22, 28, 0.16)"
+  },
+
+  "fonts": {
+    "primary": "Rubik, system-ui, -apple-system, \"Segoe UI\", Roboto, Arial, sans-serif",
+    "mono": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+    "weights": { "heading": 900, "body": 600 }
+  },
+
+  "spacing": { "xs": 8, "sm": 16, "md": 24, "lg": 48, "xl": 80, "xxl": 120 },
+
+  "borderRadius": { "sm": 0, "md": 0, "lg": 0 },
+
+  "typography": {
+    "h1": { "size": 200, "weight": 900, "letterSpacing": -6 },
+    "h2": { "size": 120, "weight": 900, "letterSpacing": -3 },
+    "h3": { "size": 68, "weight": 900 },
+    "body": { "size": 34, "weight": 600 },
+    "label": { "size": 28, "weight": 600 }
+  },
+
+  "fields": {
+    "note": "For templates that colour by act (blocky-motion). Each field has its ground, its ink, the one accent and the baseplate grid hairline. Neighbours differ in lightness: yellow light, blue mid, ink dark.",
+    "yellow": { "ground": "#FFC21A", "ink": "#14161C", "accent": "#14161C", "hair": "rgba(20, 22, 28, 0.12)" },
+    "blue": { "ground": "#2563EB", "ink": "#FFFFFF", "accent": "#FFC21A", "hair": "rgba(255, 255, 255, 0.12)" },
+    "ink": { "ground": "#14161C", "ink": "#FFFFFF", "accent": "#E8483B", "hair": "rgba(255, 255, 255, 0.08)" },
+    "paper": { "ground": "#FFF8E7", "ink": "#14161C", "accent": "#E8483B", "hair": "rgba(20, 22, 28, 0.10)" }
+  },
+
+  "cast": {
+    "note": "Original cube-built characters for this channel. Any template that draws the cast reads these colours.",
+    "pip": { "skin": "#F4C9A0", "hair": "#3B2A20", "shirt": "#E8483B", "pants": "#2B2F3A", "shoes": "#14161C" },
+    "bolt": { "skin": "#8A5A3B", "hat": "#FFC21A", "shirt": "#2FB36B", "pants": "#23262F", "shoes": "#14161C" }
+  },
+
+  "assets": {
+    "logo": "assets/mark.svg",
+    "logoOnDark": "assets/mark-on-dark.svg",
+    "logoMono": "assets/mark-white.svg"
+  }
+}

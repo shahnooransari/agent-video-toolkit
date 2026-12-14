@@ -42,6 +42,35 @@ This command will:
 
 > **Note:** After creating or modifying commands/skills, restart Claude Code to load changes.
 
+## Cloud sessions (Claude Code on the web)
+
+In a Claude Code cloud session (a container, no local machine) read `docs/cloud.md` before the first render. In
+short:
+
+- **Start:** `bash scripts/cloud/setup.sh` (safe to run again; the environment's setup script runs it), then
+  `uv run tools/cloud_doctor.py`, which says what is ready and which keys are set, by name only.
+- **Nothing in the container lasts.** It is rebuilt each session and `projects/`, `out/` and MP4s are gitignored.
+  Toolkit changes go to git. Renders go to R2, in a private bucket with a signed link (7 days at most; `url KEY`
+  signs a new one): `uv run tools/cloud_storage.py deliver FILE --project NAME --expires 7d`. Projects go with
+  `push-project projects/NAME` and come back next session with `pull-project NAME`.
+- **Render through the session's proxy:** add `--browser-executable=../../scripts/cloud/chrome-via-proxy.sh` to
+  `npm run render -- --concurrency=4`. Remotion's Chrome otherwise skips the proxy and fails on remote fonts and
+  images. Studio can't be reached: check with `npx remotion still`,
+  `tools/contact_sheet.py` and `qc.py --layout`, and send the person the images or the MP4.
+- **Modal:** `--cloud modal` calls the deployed endpoints (`MODAL_*_ENDPOINT_URL`). Run the Modal CLI as
+  `uv run tools/modal_cloud.py ...`, which trusts the proxy's certificate; deploying needs `MODAL_TOKEN_ID` and
+  `MODAL_TOKEN_SECRET`.
+- **Voice:** the ElevenLabs connector (`creative_generate_speech`) returns word timings with each take, which
+  `templates/blocky-motion` cues on. `voiceover.py` uses `ELEVENLABS_API_KEY`, which can be another account.
+- **A second renderer:** `uv run tools/cloud_render.py submit projects/NAME --wait`, then `fetch JOB`: GitHub
+  Actions through R2. It needs Actions enabled, the four R2 secrets and the workflow on the default branch;
+  `preflight` says what is missing.
+- **Secrets** are environment variables in the environment's settings: never in the repo or the chat, never
+  printed. A Modal endpoint URL runs that endpoint for anyone who has it, so keep the URLs out of commits and logs;
+  this repository's Actions logs are public.
+- **Not here:** a microphone, a display (Studio, interactive recording), YouTube's first sign-in, Blender, Manim,
+  Docker. `docs/cloud.md` lists them with what to do instead.
+
 ## Templates
 
 Templates live in `templates/`. Most are standalone Remotion projects; concept-explainer-short is pure Python. See registry `templates` section for the full list.
@@ -77,6 +106,12 @@ commands first, and mark in `facts.json` what is captured and what is quoted. `s
 chapters from the timeline (not `publish_kit.py`, which makes one per narration file). Ships as the toolkit's own
 Getting started 1, "What it costs".
 
+### blocky-motion
+A 10 s channel promo built from blocks, made for the Block Frame Studio brand: three acts (welcome, story,
+subscribe) in which every move lands on a narration word, taken from the ElevenLabs connector's word timings. An
+original cast built from blocks (Pip and Bolt), a baseplate ground, block wipes between acts. Compositions for
+16:9, 9:16, 1:1 and 4:5; styles `pop`, `calm` and `night`. The README is the walkthrough, `design.md` the look.
+
 ### concept-explainer-short
 9:16 vertical concept-explainer shorts (TikTok/Reels/YouTube Shorts). **Python/moviepy, not Remotion** — the whole video derives from `scenes.json` (per-scene narration + visual asset). Pipeline: `gen_vo.py` (per-scene TTS via voiceover.py, clone or built-in, `--max-wpm` pacing clamp) → `gen_captions.py` (whisper word timing force-aligned to script text, needs `uv sync --extra whisper`) → `build.py` (audio-anchored composite: Ken Burns on stills, boomerang-looped clips, burned karaoke caption pills, ducked music). Renders at every stage — placeholder cards before assets, silent before audio. Visuals follow the FLUX/Ideogram/LTX split: Ideogram cards at `1440x2560` for anything text-bearing, LTX b-roll at `576x1024` for motion.
 
@@ -111,6 +146,9 @@ holds what the first tests found. Characters that act are Blender's job, not Man
 
 Brands live in `brands/<name>/` (`brand.json`, `voice.json`, `assets/` and an optional `ident/`). See
 `docs/creating-brands.md`.
+
+`brands/block-frame-studio` is the Block Frame Studio channel. Its cast are its own block characters, and its
+`copy.md` keeps every game's names, characters and logos out of the videos.
 
 A brand's **ident** is its mark in motion with one sound. Templates that read the slot (`templates/howto`, through
 its `scripts/ident.py`) play it and keep their own 2D opening when it is empty, so no video depends on it. The
@@ -166,6 +204,7 @@ Read the file before using a tool in its row. Each holds the commands, the choic
 | Channel art (banner, avatar, watermark) and what a real channel set taught | `docs/youtube-channel-art.md` |
 | Running a series across sessions (a hub with state and approvals, a bible, a shared library) | `docs/series.md` |
 | Diagrams, code changes, 2D idents and looping backgrounds drawn by Manim (optional) | `docs/manim.md` |
+| Cloud sessions: setup, R2 storage and links, Modal and Remotion through the proxy, the Actions renderer, limits | `docs/cloud.md` |
 | Transitions | `lib/transitions/README.md` |
 
 Rules that hold across them:

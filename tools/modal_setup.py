@@ -152,13 +152,17 @@ DEPLOY_HINTS = [
 # ---------------------------------------------------------------------------
 
 def _modal_cmd(*args: str) -> list[str]:
-    # The SDK's own CLI, so the deploy and the URL lookup use one Modal version.
-    return [sys.executable, "-m", "modal", *args]
+    # The SDK's own CLI, so the deploy and the URL lookup use one Modal version. modal_cloud.py runs it with
+    # SSL_CERT_FILE trusted, which a cloud session's TLS proxy needs (and which changes nothing elsewhere).
+    # "modal" keeps the subcommand at index 3, as in [python, -m, modal, ...]: the messages below read cmd[3:].
+    return [sys.executable, str(Path(__file__).parent / "modal_cloud.py"), "modal", *args]
 
 
 def _require_sdk():
     try:
         import modal  # noqa: F401
+        from modal_cloud import trust_ssl_cert_file
+        trust_ssl_cert_file()          # the in-process URL lookups below use the same transport
     except ImportError:
         _log("Modal SDK not installed in the toolkit env. Run:", "error")
         _log("  uv sync --extra modal && uv run modal setup", "error")
