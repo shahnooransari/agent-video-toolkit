@@ -1,12 +1,21 @@
 {
-  "description": "The Block Frame Studio narrator: Luke, an upbeat gaming commentator from the ElevenLabs voice library, on eleven_v4. In a cloud session voice him through the ElevenLabs connector (creative_generate_speech), which also returns the word timings the templates cue on. Library voices need a paid ElevenLabs plan through the API.",
-  "default": "luke",
+  "description": "The Block Frame Studio narrator: Brian, a warm, deep, conversational American voice from the ElevenLabs voice library, on eleven_v4. The channel owner chose him for every voiceover (2026-12-14). In a cloud session voice him through the ElevenLabs connector (creative_generate_speech), which also returns the word timings the templates cue on. Library voices need a paid ElevenLabs plan through the API. Luke stays listed as the old promo voice.",
+  "default": "brian",
   "model": "eleven_v4",
   "voices": {
+    "brian": {
+      "voiceId": "gPPH6SLdL8XSX6GNJ40G",
+      "description": "Brian - Relatable Everyman. Friendly, deep, conversational, knowledgeable: the channel narrator for explainers and stories, chosen by the channel owner on 2026-12-14.",
+      "settings": {
+        "stability": 0.45
+      }
+    },
     "luke": {
       "voiceId": "XwoZPZxbynR76suxXMHd",
       "description": "Luke - Upbeat Gaming Commentator. With a leading [excited] tag on eleven_v4 he read the 22-word channel promo in 8.2 s (about 160 wpm) with a 5 semitone pitch spread (2026-12-14).",
-      "settings": { "stability": 0.45 }
+      "settings": {
+        "stability": 0.45
+      }
     }
   }
 }
