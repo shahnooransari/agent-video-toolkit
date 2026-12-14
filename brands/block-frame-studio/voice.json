@@ -1,12 +1,12 @@
 {
-  "description": "The Block Frame Studio narrator: Luke, an upbeat gaming commentator from the ElevenLabs voice library, on eleven_v4. In a cloud session voice him through the ElevenLabs connector (creative_generate_speech), which also returns the word timings the templates cue on. Library voices need a paid ElevenLabs plan through the API.",
+  "description": "The Block Frame Studio narrator: Luke, an upbeat gaming commentator from the ElevenLabs voice library, on eleven_v4. Voice him through the ElevenLabs API with ELEVENLABS_API_KEY, which writes the take and the word timings the templates cue on: uv run tools/voiceover.py --brand block-frame-studio --script narration.txt --output public/audio/narration.mp3 --words public/audio/narration.words.json. The key has to be a paid account's: library voices need one through the API, and ElevenLabs refused a free account's key from a cloud session. The ElevenLabs connector (creative_generate_speech) returns the same timings.",
   "default": "luke",
   "model": "eleven_v4",
   "voices": {
     "luke": {
       "voiceId": "XwoZPZxbynR76suxXMHd",
-      "description": "Luke - Upbeat Gaming Commentator. With a leading [excited] tag on eleven_v4 he read the 22-word channel promo in 8.2 s (about 160 wpm) with a 5 semitone pitch spread (2026-12-14).",
-      "settings": { "stability": 0.45 }
+      "description": "Luke - Upbeat Gaming Commentator. With a leading [excited] tag on eleven_v4 he read the 22-word channel promo in 8.2 s (about 160 wpm) with a 5 semitone pitch spread through the connector, and in 8.3 s (165 wpm) through the API at these settings, for 57 credits (2026-12-14).",
+      "settings": { "stability": 0.45, "similarityBoost": 0.95 }
     }
   }
 }

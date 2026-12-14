@@ -1,7 +1,8 @@
 /**
- * The narration's word timings as cues. public/audio/narration.words.json is the `words` list the ElevenLabs
- * connector returns with each speech generation ({text, start, end} in seconds); audio tags such as
- * "[excited]" are dropped. Any other source works if it writes the same shape.
+ * The narration's word timings as cues. public/audio/narration.words.json is a list of {text, start, end} in
+ * seconds: `voiceover.py --words` writes it with the take, and the ElevenLabs connector returns the same list
+ * with each speech generation. Audio tags such as "[excited]" are dropped. Any other source works if it writes
+ * the same shape.
  */
 import words from '../public/audio/narration.words.json';
 import { voice, type CaptionWord } from '../../../lib/components/cues';

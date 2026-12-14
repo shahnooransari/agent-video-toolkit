@@ -24,6 +24,19 @@ uv run tools/voiceover.py --provider 60db --voice-id <uuid> --stability 0.6 --sc
 uv run tools/voiceover.py --script SCRIPT.md --output out.mp3
 ```
 
+### Word timings (`--words`)
+
+With ElevenLabs in single-file mode, `--words FILE` asks for the take's character timings in the same request and
+writes them as words: a JSON list of `{"text", "type", "start", "end"}` in seconds. Punctuation stays on its word
+("in!"), and an audio tag such as `[excited]` is listed whole with type `tag`, since it isn't spoken. If
+`--max-wpm` slows the take, the timings are stretched with it. Templates that cue on words read this file:
+`templates/blocky-motion` reads `public/audio/narration.words.json`.
+
+```bash
+uv run tools/voiceover.py --brand block-frame-studio --script narration.txt \
+  --output public/audio/narration.mp3 --words public/audio/narration.words.json
+```
+
 ### 60db (standalone)
 
 `tools/sixtydb_tts.py` is the dedicated 60db tool (counterpart to `qwen3_tts.py`).

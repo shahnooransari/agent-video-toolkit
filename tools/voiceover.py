@@ -15,6 +15,10 @@ Usage:
     # Eleven v4 (most expressive; Text to Dialogue API, stability + similarity only)
     uv run tools/voiceover.py --model eleven_v4 --scene-dir public/audio/scenes --json
 
+    # A brand's voice, with the take's word timings for templates that cue on words
+    uv run tools/voiceover.py --brand block-frame-studio --script narration.txt \
+        --output public/audio/narration.mp3 --words public/audio/narration.words.json
+
     # JSON output for machine parsing
     uv run tools/voiceover.py --script script.txt --output out.mp3 --json
 
@@ -168,6 +172,13 @@ Examples:
         "-o",
         type=str,
         help="Output audio file path (.mp3). Required for single-file mode.",
+    )
+    parser.add_argument(
+        "--words",
+        type=str,
+        help="ElevenLabs, single-file mode: also write the take's word timings here, a JSON list of "
+             "{text, type, start, end} in seconds (what templates/blocky-motion reads). They come with "
+             "the same request; audio tags such as [excited] are listed with type 'tag'.",
     )
     parser.add_argument(
         "--scene-dir",
@@ -562,6 +573,38 @@ def generate_dialogue_audio(
     return result
 
 
+def alignment_to_words(characters: list[str], starts: list[float], ends: list[float]) -> list[dict]:
+    """Words from ElevenLabs character timings: a list of {text, type, start, end} in seconds.
+
+    A word runs between spaces, so punctuation stays on it ("in!"). An audio tag such as
+    "[excited]" or "[speaking softly]" stays whole and has type "tag": it is not spoken.
+    """
+    words: list[dict] = []
+    current: dict | None = None
+    in_tag = False
+    for ch, start, end in zip(characters, starts, ends):
+        if ch.isspace() and not in_tag:
+            current = None
+            continue
+        if current is None:
+            in_tag = ch == "["
+            current = {"text": ch, "type": "tag" if in_tag else "word", "start": start, "end": end}
+            words.append(current)
+        else:
+            current["text"] += ch
+            current["end"] = end
+        if in_tag and ch == "]":
+            in_tag = False
+    for w in words:
+        w["start"], w["end"] = round(w["start"], 3), round(w["end"], 3)
+    return words
+
+
+def scale_words(words: list[dict], factor: float) -> list[dict]:
+    """The same words on audio stretched by `factor` (ffmpeg atempo a stretches by 1/a)."""
+    return [{**w, "start": round(w["start"] * factor, 3), "end": round(w["end"] * factor, 3)} for w in words]
+
+
 def generate_single_audio(
     client,
     script: str,
@@ -573,16 +616,24 @@ def generate_single_audio(
     style: float,
     speed: float,
     max_wpm: float | None = None,
+    words_path: Path | None = None,
 ) -> dict:
-    """Generate a single audio file from script text using ElevenLabs. Returns result dict."""
+    """Generate a single audio file from script text using ElevenLabs. Returns result dict.
+
+    With words_path, the same request returns character timings, written there as words
+    (alignment_to_words), stretched along with the audio if the pace clamp slows it.
+    """
+    import base64
+
     _, VoiceSettings, save = _get_elevenlabs_imports()
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     dialogue_chunks = None
+    alignment = None
     if is_dialogue_model(model):
         warn_dialogue_ignored_settings(model, style, speed)
-        dialogue_chunks = generate_dialogue_audio(
+        dialogue = generate_dialogue_audio(
             client,
             script,
             voice_id,
@@ -590,20 +641,35 @@ def generate_single_audio(
             model=model,
             stability=stability,
             similarity=similarity,
-        )["chunks"]
+            with_timestamps=words_path is not None,
+        )
+        dialogue_chunks = dialogue["chunks"]
+        alignment = dialogue.get("alignment")
     else:
-        audio = client.text_to_speech.convert(
-            text=script,
-            voice_id=voice_id,
-            model_id=model,
-            voice_settings=VoiceSettings(
+        request = {
+            "text": script,
+            "voice_id": voice_id,
+            "model_id": model,
+            "voice_settings": VoiceSettings(
                 stability=stability,
                 similarity_boost=similarity,
                 style=style,
                 speed=speed,
             ),
-        )
-        save(audio, str(output_path))
+        }
+        if words_path is not None:
+            res = client.text_to_speech.convert_with_timestamps(**request)
+            output_path.write_bytes(base64.b64decode(res.audio_base_64))
+            align = res.alignment or res.normalized_alignment
+            if align is None:
+                raise RuntimeError("Text to Speech returned no character alignment")
+            alignment = {
+                "characters": align.characters,
+                "starts": align.character_start_times_seconds,
+                "ends": align.character_end_times_seconds,
+            }
+        else:
+            save(client.text_to_speech.convert(**request), str(output_path))
         record_tts("voiceover.py", len(script), model)
 
     duration = get_audio_duration(str(output_path))
@@ -620,6 +686,16 @@ def generate_single_audio(
         result["duration_frames_30fps"] = int(duration * 30)
 
     _apply_pacing_qc(result, script, max_wpm)
+
+    if words_path is not None and alignment is not None:
+        words = alignment_to_words(alignment["characters"], alignment["starts"], alignment["ends"])
+        atempo = (result.get("pace_adjusted") or {}).get("atempo")
+        if atempo:
+            words = scale_words(words, 1 / atempo)
+        words_path.parent.mkdir(parents=True, exist_ok=True)
+        words_path.write_text(json.dumps(words, indent=1) + "\n")
+        result["words"] = str(words_path)
+        result["word_count"] = sum(1 for w in words if w["type"] == "word")
     return result
 
 
@@ -1053,6 +1129,10 @@ def main():
         print("Error: --output is required for single-file mode", file=sys.stderr)
         sys.exit(1)
 
+    if args.words and (args.scene_dir or provider != "elevenlabs"):
+        print("Error: --words needs ElevenLabs in single-file mode (--output, not --scene-dir)", file=sys.stderr)
+        sys.exit(1)
+
     if args.ref_audio and not args.ref_text:
         print("Error: --ref-text is required with --ref-audio", file=sys.stderr)
         sys.exit(1)
@@ -1411,6 +1491,8 @@ def main():
             "script_chars": len(script),
             "output": str(output_path),
         }
+        if args.words:
+            result["words"] = args.words
         if provider == "elevenlabs":
             result["voice_id"] = voice_id
             result["model"] = args.model
@@ -1453,6 +1535,8 @@ def main():
                 print(f"  Language: {args.language}")
             print(f"  Script: {len(script)} characters")
             print(f"  Output: {output_path}")
+            if args.words:
+                print(f"  Words: {args.words}")
         return
 
     # Generate voiceover
@@ -1500,6 +1584,7 @@ def main():
             style=args.style,
             speed=args.speed,
             max_wpm=args.max_wpm,
+            words_path=Path(args.words) if args.words else None,
         )
 
     result["mode"] = "single"
@@ -1522,6 +1607,8 @@ def main():
                     f"Duration: {duration:.2f}s ({int(duration * 30)} frames @ 30fps{_pace_note(result)})",
                     file=sys.stderr,
                 )
+            if result.get("words"):
+                print(f"Word timings ({result['word_count']} words) saved to: {result['words']}", file=sys.stderr)
         else:
             print(f"Error: {result.get('error', 'Unknown error')}", file=sys.stderr)
             sys.exit(1)

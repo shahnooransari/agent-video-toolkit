@@ -15,7 +15,7 @@ to git or to R2.
 | Job | Where it runs | Tool |
 | --- | --- | --- |
 | Set up the container | the environment's setup script, then the session | `scripts/cloud/setup.sh`, `tools/cloud_doctor.py` |
-| Narration with word timings | the ElevenLabs connector in the Claude app, or the ElevenLabs API | `creative_generate_speech`, or `tools/voiceover.py` |
+| Narration with word timings | the ElevenLabs API, or the ElevenLabs connector in the Claude app | `tools/voiceover.py --words`, or `creative_generate_speech` |
 | Music, images, clips, talking heads | Modal (your deployed endpoints) | `music_gen.py`, `flux2.py`, `ltx2.py`, ... with `--cloud modal` |
 | Render | the container (Remotion and Chrome) | `npm run render` in the project |
 | Render elsewhere | GitHub Actions, through R2 | `tools/cloud_render.py` |
@@ -54,7 +54,7 @@ name; no tool prints a value.
 | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` | renders, project snapshots, file transfer for Modal | A token scoped to the bucket's objects is enough. It cannot set the bucket's lifecycle rules or CORS: do that in the Cloudflare dashboard. |
 | `MODAL_*_ENDPOINT_URL` (nine) | calling your deployed Modal apps | Anyone holding one of these URLs can run that endpoint on your account: keep them out of the repo, issues and public logs. |
 | `MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET` | deploying or listing Modal apps (`modal_setup.py`, `modal_cloud.py`) | Not needed to call endpoints that are already deployed. Not sent to endpoints (below). |
-| `ELEVENLABS_API_KEY` | `voiceover.py`, `sfx.py`, `music.py` with ElevenLabs | Its account and plan can differ from the connector's. Library voices need a paid plan through the API. |
+| `ELEVENLABS_API_KEY` | `voiceover.py`, `sfx.py`, `music.py` with ElevenLabs | Its account and plan can differ from the connector's. Use a paid account's key: library voices need a paid plan through the API, and a free account's key was refused from a cloud session (below). |
 | `IDEOGRAM_API_KEY`, `RUNPOD_API_KEY`, YouTube OAuth | Ideogram 4, RunPod, uploads | Optional; see Limits. |
 | `FILE_TRANSFER_PUBLIC_FALLBACK` | `1` lets file transfer use public hosts, `0` never | Unset, public hosts are used only when R2 is not configured. |
 | `MODAL_ENDPOINT_SEND_TOKEN` | `1` sends the Modal token to endpoints as a bearer header | Off by default: the endpoints don't check it, so the token would only be exposed. |
@@ -143,11 +143,18 @@ Building an image happens on Modal, so the container's lack of Docker doesn't ma
 
 Two routes, which can be two ElevenLabs accounts:
 
-- **The ElevenLabs connector** in the Claude app (`creative_generate_speech`). Each take comes back with its
-  word timings, which `templates/blocky-motion` cues on, and lands on a flow, where `creative_get_flow_run_status`
-  gives its file. Generations spend the connector account's credits; a take of a 22-word line cost about 65 credits.
-- **`tools/voiceover.py --provider elevenlabs`** with `ELEVENLABS_API_KEY`, as in `docs/voiceover.md`.
+- **`tools/voiceover.py`** with `ELEVENLABS_API_KEY`, as in `docs/voiceover.md`. `--words FILE` writes the take's
+  word timings beside it, which `templates/blocky-motion` cues on, and a brand's `voice.json` sets the voice,
+  model and settings: `--brand block-frame-studio` is Luke on `eleven_v4`. A 22-word take cost 57 credits.
   `cloud_doctor.py` shows the key's plan and the characters left.
+- **The ElevenLabs connector** in the Claude app (`creative_generate_speech`). Each take comes back with its
+  word timings and lands on a flow, where `creative_get_flow_run_status` gives its file. Generations spend the
+  connector account's credits; a take of a 22-word line cost about 65 credits.
+
+Use a paid account's key. On 2026-12-14 ElevenLabs refused generation with a free account's key from a cloud
+session: a 401 `detected_unusual_activity` that names proxies and VPNs as a cause, and the session's traffic goes
+out through a proxy. Reading the account (plan, voices) still worked, and nothing was charged. Library voices such
+as Luke need a paid plan through the API in any case.
 
 ## GitHub Actions as a second renderer
 

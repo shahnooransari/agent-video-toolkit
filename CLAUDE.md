@@ -60,8 +60,11 @@ short:
 - **Modal:** `--cloud modal` calls the deployed endpoints (`MODAL_*_ENDPOINT_URL`). Run the Modal CLI as
   `uv run tools/modal_cloud.py ...`, which trusts the proxy's certificate; deploying needs `MODAL_TOKEN_ID` and
   `MODAL_TOKEN_SECRET`.
-- **Voice:** the ElevenLabs connector (`creative_generate_speech`) returns word timings with each take, which
-  `templates/blocky-motion` cues on. `voiceover.py` uses `ELEVENLABS_API_KEY`, which can be another account.
+- **Voice:** `voiceover.py` with `ELEVENLABS_API_KEY`, which has to be a paid account's key here: ElevenLabs
+  refused a free one from a cloud session, and library voices need a paid plan through the API. `--words FILE`
+  also writes the take's word timings, which `templates/blocky-motion` cues on; `--brand block-frame-studio` is
+  the channel's narrator (Luke, `eleven_v4`). The ElevenLabs connector (`creative_generate_speech`) returns the
+  same timings and can be another account.
 - **A second renderer:** `uv run tools/cloud_render.py submit projects/NAME --wait`, then `fetch JOB`: GitHub
   Actions through R2. It needs Actions enabled, the four R2 secrets and the workflow on the default branch;
   `preflight` says what is missing.
@@ -108,9 +111,10 @@ Getting started 1, "What it costs".
 
 ### blocky-motion
 A 10 s channel promo built from blocks, made for the Block Frame Studio brand: three acts (welcome, story,
-subscribe) in which every move lands on a narration word, taken from the ElevenLabs connector's word timings. An
-original cast built from blocks (Pip and Bolt), a baseplate ground, block wipes between acts. Compositions for
-16:9, 9:16, 1:1 and 4:5; styles `pop`, `calm` and `night`. The README is the walkthrough, `design.md` the look.
+subscribe) in which every move lands on a narration word, taken from the take's word timings
+(`voiceover.py --words`, or the ElevenLabs connector). An original cast built from blocks (Pip and Bolt), a
+baseplate ground, block wipes between acts. Compositions for 16:9, 9:16, 1:1 and 4:5; styles `pop`, `calm` and
+`night`. The README is the walkthrough, `design.md` the look.
 
 ### concept-explainer-short
 9:16 vertical concept-explainer shorts (TikTok/Reels/YouTube Shorts). **Python/moviepy, not Remotion** — the whole video derives from `scenes.json` (per-scene narration + visual asset). Pipeline: `gen_vo.py` (per-scene TTS via voiceover.py, clone or built-in, `--max-wpm` pacing clamp) → `gen_captions.py` (whisper word timing force-aligned to script text, needs `uv sync --extra whisper`) → `build.py` (audio-anchored composite: Ken Burns on stills, boomerang-looped clips, burned karaoke caption pills, ducked music). Renders at every stage — placeholder cards before assets, silent before audio. Visuals follow the FLUX/Ideogram/LTX split: Ideogram cards at `1440x2560` for anything text-bearing, LTX b-roll at `576x1024` for motion.

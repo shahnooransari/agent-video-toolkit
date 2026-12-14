@@ -32,11 +32,18 @@ tar -C templates/blocky-motion --exclude=node_modules --exclude=out -cf - . | ta
 uv run tools/copy_lint.py --brand block-frame-studio --text "Welcome to Block Frame Studio! ..."
 ```
 
-3. **Voice it with word timings.** The ElevenLabs connector in the Claude app does both: `creative_generate_speech`
-   with the voice in `brands/block-frame-studio/voice.json` (Luke, `eleven_v4`, a leading `[excited]` tag) returns
-   each take with a `words` list. Save the take's MP3 as `public/audio/narration.mp3` and its `words` list as
-   `public/audio/narration.words.json`. Any other voice works if its timings are written in the same shape: a list
-   of `{"text", "start", "end"}` in seconds. Tags such as `[excited]` are dropped.
+3. **Voice it with word timings.** One command through the ElevenLabs API (`ELEVENLABS_API_KEY`) writes the take
+   and its timings, with the voice in `brands/block-frame-studio/voice.json` (Luke, `eleven_v4`). Start the script
+   with an `[excited]` tag.
+   ```bash
+   uv run tools/voiceover.py --brand block-frame-studio --script projects/my-promo/narration.txt \
+     --output projects/my-promo/public/audio/narration.mp3 \
+     --words projects/my-promo/public/audio/narration.words.json
+   ```
+   Luke is a library voice, so the key has to be a paid account's. The ElevenLabs connector in the Claude app
+   gives the same: `creative_generate_speech` returns each take with a `words` list; save the MP3 and the list
+   under those two names. Any other voice works if its timings are written in the same shape: a list of
+   `{"text", "start", "end"}` in seconds. Audio tags such as `[excited]` are dropped.
 4. **Point the cues at the words** in `src/config.ts` (`cues`): each moment names a narration word and which time
    it is said, so `['frame', 2]` is the second "frame". A word the narration lacks stops the bundle with its
    name, so a new script can't drift out of sync unnoticed. Change the words on screen (`text`) to match.
