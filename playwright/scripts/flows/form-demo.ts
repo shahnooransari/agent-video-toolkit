@@ -7,7 +7,8 @@
  *   npx tsx scripts/flows/form-demo.ts
  */
 
-import { chromium, Page } from 'playwright';
+import { Page } from 'playwright';
+import { launchChromium } from '../launch';
 import * as fs from 'fs';
 import * as path from 'path';
 import { execSync } from 'child_process';
@@ -52,7 +53,7 @@ async function injectCursor(page: Page) {
 async function record() {
   console.log(`🎬 Recording: ${config.name}\n`);
 
-  const browser = await chromium.launch({ slowMo: config.slowMo, headless: config.headless });
+  const browser = await launchChromium({ slowMo: config.slowMo, headless: config.headless });
   const context = await browser.newContext({
     viewport: config.viewport,
     recordVideo: { dir: './recordings', size: config.viewport },

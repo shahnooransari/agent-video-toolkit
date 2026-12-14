@@ -7,7 +7,8 @@
  * Or import and customize the RecordingConfig
  */
 
-import { chromium, Browser, BrowserContext, Page } from 'playwright';
+import { Browser, BrowserContext, Page } from 'playwright';
+import { launchChromium } from './launch';
 import * as fs from 'fs';
 import * as path from 'path';
 import { execSync } from 'child_process';
@@ -154,7 +155,7 @@ async function record(): Promise<void> {
   console.log(`   Viewport: ${config.viewport.width}x${config.viewport.height}`);
   console.log(`   SlowMo: ${config.slowMo}ms\n`);
 
-  const browser: Browser = await chromium.launch({
+  const browser: Browser = await launchChromium({
     slowMo: config.slowMo,
     headless: config.headless,
   });

@@ -5,7 +5,7 @@
 # and running it again in a session only fills in what is missing. It never reads or writes credentials:
 # keys stay in the environment's variables, which a setup script cannot see anyway.
 #
-#   bash scripts/cloud/setup.sh            # tools, Python deps (uv.lock), Node deps of WARM_PROJECTS
+#   bash scripts/cloud/setup.sh            # tools, Python deps (uv.lock), Node deps of WARM_PROJECTS and playwright/
 #   bash scripts/cloud/setup.sh --no-warm  # skip the Node projects (fastest)
 #   bash scripts/cloud/setup.sh --smoke    # also render one still to prove the render path
 #
@@ -36,8 +36,9 @@ as_root() { if [ "$(id -u)" -eq 0 ]; then "$@"; elif command -v sudo >/dev/null;
 # ── system tools ─────────────────────────────────────────────────────────
 if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
     log "installing ffmpeg"
-    as_root apt-get update -q >/dev/null && as_root apt-get install -y -q --no-install-recommends ffmpeg >/dev/null \
-        || fail "ffmpeg could not be installed (apt-get)"
+    if ! { as_root apt-get update -q >/dev/null && as_root apt-get install -y -q --no-install-recommends ffmpeg >/dev/null; }; then
+        fail "ffmpeg could not be installed (apt-get)"
+    fi
 fi
 if command -v ffmpeg >/dev/null; then
     ff_major=$(ffmpeg -version | sed -n 's/^ffmpeg version \([0-9]*\).*/\1/p' | head -1)
@@ -46,6 +47,7 @@ fi
 
 if command -v node >/dev/null; then
     node_major=$(node -p 'process.versions.node.split(".")[0]')
+    # shellcheck disable=SC2153  # NODE_MAJOR comes from versions.env
     [ "$node_major" = "$NODE_MAJOR" ] || warn "Node $node_major found, the toolkit is set up and tested on Node $NODE_MAJOR"
 else
     fail "Node.js is missing: install Node $NODE_MAJOR (https://nodejs.org) and run this again"
@@ -82,6 +84,17 @@ if [ "$WARM" = 1 ] && command -v npm >/dev/null; then
         fi
         (cd "$dir" && npx --no-install remotion browser ensure >/dev/null 2>&1) || warn "remotion browser ensure in $project"
     done
+fi
+
+# ── Playwright scripts: qc.py --layout and /record-demo (they fall back to the container's Chrome) ──
+if [ "$WARM" = 1 ] && command -v npm >/dev/null && [ -f "$ROOT/playwright/package-lock.json" ]; then
+    if [ -d "$ROOT/playwright/node_modules/playwright" ]; then
+        log "playwright: node_modules present"
+    else
+        log "npm ci in playwright"
+        (cd "$ROOT/playwright" && npm ci --no-audit --no-fund --loglevel=error >/dev/null) \
+            || warn "npm ci in playwright (qc.py --layout and recordings need it)"
+    fi
 fi
 
 # ── optional proof that a render works ───────────────────────────────────
